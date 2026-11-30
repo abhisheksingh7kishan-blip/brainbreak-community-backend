@@ -18,6 +18,19 @@ export default async function handler(req, res) {
   const { supabase, userId } = auth;
 
   if (req.method === 'GET') {
+    // GET /api/community/profile/me?checkName=Foo  ->  { available: true|false }
+    // Powers the live "already taken" hint in the game's name box. Your own current name counts as available.
+    let checkName = null;
+    try { checkName = new URL(req.url, 'http://x').searchParams.get('checkName'); } catch (e) { checkName = null; }
+    if (checkName !== null) {
+      const { data: free, error: availErr } = await supabase.rpc('is_display_name_available', { p_name: checkName });
+      if (availErr) {
+        const { status, message } = friendlyError(availErr);
+        return res.status(status).json({ error: message });
+      }
+      return res.status(200).json({ available: free === true, name: checkName });
+    }
+
     const { data, error } = await supabase
       .from('profiles')
       .select('id, username, display_name, avatar_url, created_at')
@@ -42,8 +55,8 @@ export default async function handler(req, res) {
     const { data, error } = await supabase.rpc('update_display_name', { p_display_name: displayName });
 
     if (error) {
-      const { status, message } = friendlyError(error);
-      return res.status(status).json({ error: message });
+      const { status, message, code } = friendlyError(error);
+      return res.status(status).json(code ? { error: message, code } : { error: message });
     }
     return res.status(200).json({
       id: data.id,

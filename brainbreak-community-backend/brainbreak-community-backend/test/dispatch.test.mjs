@@ -261,6 +261,113 @@ await check('GET /api/health returns ok:true shape with stub db', async () => {
   assert(typeof res.body.ok === 'boolean');
 });
 
+// ---- achievements (me/achievements lives in the EXISTING creators dispatcher) -----------
+
+await check('GET /api/community/creators/me/achievements -> 200 via sync_my_achievements, no writes requested', async () => {
+  const req = { method: 'GET', query: { path: ['me', 'achievements'] }, headers: { authorization: 'Bearer x' } };
+  const res = mockRes();
+  await creatorsHandler(req, res);
+  assert(res.statusCode === 200, `expected 200, got ${res.statusCode}: ${JSON.stringify(res.body)}`);
+  assert(res.body.__rpcCalled === 'sync_my_achievements', 'should call sync_my_achievements');
+  assert(Object.keys(res.body.params).length === 0, 'GET must not pass any write arguments');
+});
+
+await check('me/achievements is NOT mistaken for creator id "me" (/:id/achievements)', async () => {
+  const req = { method: 'GET', query: { path: ['me', 'achievements'] }, headers: { authorization: 'Bearer x' } };
+  const res = mockRes();
+  await creatorsHandler(req, res);
+  assert(res.body.__rpcCalled !== 'get_creator_achievements', 'must not route to the public per-creator lookup');
+});
+
+await check('POST me/achievements passes only validated args; any user id in the body is ignored', async () => {
+  const req = {
+    method: 'POST', query: { path: ['me', 'achievements'] }, headers: { authorization: 'Bearer x' },
+    body: { userId: 'someone-else', user_id: 'someone-else', events: [{ a: 'first_clear', t: 1700000000000 }, { a: 'BAD SLUG!', t: 1 }, { a: 'floor_5' }], title: 'the_unbreakable', fav: ['first_clear', 'floor_5', 'x1', 'x2'] },
+  };
+  const res = mockRes();
+  await creatorsHandler(req, res);
+  assert(res.statusCode === 200, `expected 200, got ${res.statusCode}`);
+  const p = res.body.params;
+  assert(JSON.stringify(Object.keys(p).sort()) === JSON.stringify(['p_events', 'p_set_showcase', 'p_set_title', 'p_showcase', 'p_title']), 'unexpected args: ' + Object.keys(p));
+  assert(p.p_events.length === 2 && p.p_events.every((e) => /^[a-z0-9_]+$/.test(e.a)), 'invalid slug must be dropped');
+  assert(p.p_events[1].t === null, 'missing timestamp becomes null (server uses now())');
+  assert(p.p_showcase.length === 3, 'showcase capped at 3');
+  assert(!JSON.stringify(p).includes('someone-else'), 'identity must never be taken from the body');
+});
+
+await check('POST me/achievements rejects malformed input with 400', async () => {
+  for (const body of [{ events: 'nope' }, { title: { x: 1 } }, { title: 'Bad Title!' }, { fav: 'x' }]) {
+    const req = { method: 'POST', query: { path: ['me', 'achievements'] }, headers: { authorization: 'Bearer x' }, body };
+    const res = mockRes();
+    await creatorsHandler(req, res);
+    assert(res.statusCode === 400, `expected 400 for ${JSON.stringify(body)}, got ${res.statusCode}`);
+  }
+});
+
+await check('me/achievements: wrong method -> 405', async () => {
+  const req = { method: 'DELETE', query: { path: ['me', 'achievements'] }, headers: { authorization: 'Bearer x' } };
+  const res = mockRes();
+  await creatorsHandler(req, res);
+  assert(res.statusCode === 405, `expected 405, got ${res.statusCode}`);
+});
+
+await check('POST me/achievements with title:null sends an UNEQUIP', async () => {
+  const req = { method: 'POST', query: { path: ['me', 'achievements'] }, headers: { authorization: 'Bearer x' }, body: { events: [], title: null } };
+  const res = mockRes();
+  await creatorsHandler(req, res);
+  assert(res.body.params.p_set_title === true && res.body.params.p_title === null, 'unequip not forwarded');
+});
+
+// ---- friend level challenges (lives in the EXISTING interactions dispatcher) -----------
+const LV = '11111111-1111-4111-8111-111111111111';
+const FR = '22222222-2222-4222-8222-222222222222';
+const chReq = (method, body, query) => ({ method, query: Object.assign({ path: ['challenges'] }, query || {}), headers: { authorization: 'Bearer x' }, body });
+
+await check('GET challenges -> get_my_challenges, no writes; ?seen=1 marks seen', async () => {
+  let res = mockRes(); await interactionsHandler(chReq('GET'), res);
+  assert(res.statusCode === 200 && res.body.__rpcCalled === 'get_my_challenges', `got ${res.statusCode} ${JSON.stringify(res.body)}`);
+  assert(res.body.params.p_mark_seen === false, 'default must not mark anything seen');
+  res = mockRes(); await interactionsHandler(chReq('GET', undefined, { seen: '1' }), res);
+  assert(res.body.params.p_mark_seen === true, 'seen=1 should mark seen');
+});
+
+await check('POST challenges send -> send_level_challenge with validated args only', async () => {
+  const res = mockRes();
+  await interactionsHandler(chReq('POST', { action: 'send', levelId: LV, toUserId: FR, preset: 2, fromUser: 'spoof', from_user: 'spoof', message: '<script>' }), res);
+  assert(res.statusCode === 200 && res.body.__rpcCalled === 'send_level_challenge', `got ${res.statusCode}`);
+  assert(JSON.stringify(Object.keys(res.body.params).sort()) === JSON.stringify(['p_level_id', 'p_preset', 'p_to_user']), 'unexpected args ' + Object.keys(res.body.params));
+  assert(!JSON.stringify(res.body.params).includes('spoof') && !JSON.stringify(res.body.params).includes('script'), 'sender id / free text must never be forwarded');
+});
+
+await check('POST challenges complete -> complete_level_challenge', async () => {
+  const res = mockRes();
+  await interactionsHandler(chReq('POST', { action: 'complete', levelId: LV, timeMs: 42100.7 }), res);
+  assert(res.body.__rpcCalled === 'complete_level_challenge' && res.body.params.p_time_ms === 42100, 'time should be an integer');
+  const r2 = mockRes();
+  await interactionsHandler(chReq('POST', { action: 'complete', levelId: LV }), r2);
+  assert(r2.body.params.p_time_ms === null, 'missing time becomes null');
+});
+
+await check('POST challenges rejects bad input with 400', async () => {
+  const bad = [
+    { action: 'send', levelId: 'nope', toUserId: FR },
+    { action: 'send', levelId: LV, toUserId: 'nope' },
+    { action: 'send', levelId: LV, toUserId: FR, preset: 9 },
+    { action: 'send', levelId: LV, toUserId: FR, preset: 'x' },
+    { action: 'delete', levelId: LV },
+    { levelId: LV },
+  ];
+  for (const body of bad) {
+    const res = mockRes(); await interactionsHandler(chReq('POST', body), res);
+    assert(res.statusCode === 400, `expected 400 for ${JSON.stringify(body)}, got ${res.statusCode}`);
+  }
+});
+
+await check('challenges: wrong method -> 405', async () => {
+  const res = mockRes(); await interactionsHandler(chReq('DELETE'), res);
+  assert(res.statusCode === 405, `got ${res.statusCode}`);
+});
+
 // ---- OPTIONS / CORS preflight still short-circuits everywhere -----------
 
 await check('OPTIONS preflight on consolidated dispatcher returns 204, no dispatch', async () => {

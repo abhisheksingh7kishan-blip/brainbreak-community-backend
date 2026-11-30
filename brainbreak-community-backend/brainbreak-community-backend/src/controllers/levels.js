@@ -50,6 +50,40 @@ export async function getPlayData(req, res, id) {
 
 // GET /api/community/levels/discover?category=recent&q=&page=1&limit=20
 // (originally api/community/levels/discover.js)
+// Self-healing: any published level that has no rating yet (levels published before ratings existed, or whose
+// rating failed) gets rated right here, a bounded batch per request, BEFORE the list is built - so the
+// "Complex" ranking is correct without any manual backfill or cron job. Failure here never breaks Discover.
+async function rateUnratedLevels(max = 60) {
+  try {
+    // Loaded lazily on purpose: if these files are missing or broken, ratings simply pause - Discover itself keeps working.
+    const { serviceClient } = await import('../../api/_lib/supabaseClients.js');
+    const { rateStoredLevel, DIFFICULTY_VERSION } = await import('../../api/_lib/levelDifficulty.js');
+    const svc = serviceClient();
+    const { data: rows, error } = await svc
+      .from('levels').select('id, level_data')
+      .eq('status', 'published')
+      .or(`difficulty_score.is.null,difficulty_version.neq.${DIFFICULTY_VERSION}`)
+      .limit(max);
+    if (error) return { error: 'read: ' + String(error.message || error).slice(0, 140) };
+    if (!rows || !rows.length) return { error: null };
+    let firstError = null;
+    // rate in small parallel chunks so even a big first-time backfill stays well inside the function time limit
+    for (let i = 0; i < rows.length; i += 10) {
+      const results = await Promise.all(rows.slice(i, i + 10).map((row) => {
+        const r = rateStoredLevel(row.level_data);
+        // an undecodable level gets a neutral stored rating so it is not retried on every request
+        const rating = r || { score: 0, bars: 0, version: DIFFICULTY_VERSION };
+        return svc.rpc('set_level_difficulty', { p_level_id: row.id, p_score: rating.score, p_bars: rating.bars, p_version: rating.version });
+      }));
+      results.forEach((r) => { if (r && r.error && !firstError) firstError = 'write: ' + String(r.error.message || r.error).slice(0, 140); });
+    }
+    return { error: firstError };
+  } catch (e) {
+    console.error('rateUnratedLevels failed', e);
+    return { error: 'setup: ' + String((e && e.message) || e).slice(0, 140) };
+  }
+}
+
 export async function discover(req, res) {
   if (req.method !== 'GET') return res.status(405).json({ error: 'method_not_allowed' });
 
@@ -57,6 +91,8 @@ export async function discover(req, res) {
   const query = req.query.q ? String(req.query.q).slice(0, 100) : null;
   const page = parseInt(req.query.page, 10) || 1;
   const limit = parseInt(req.query.limit, 10) || 20;
+
+  const rating = await rateUnratedLevels();
 
   const supabase = clientFor(req);
   const { data, error } = await supabase.rpc('get_discover_levels', {
@@ -67,6 +103,8 @@ export async function discover(req, res) {
     const { status, message } = friendlyError(error);
     return res.status(status).json({ error: message });
   }
+  // If the server could not rate levels, say why (short text) so the game can tell the player instead of staying silent.
+  if (rating && rating.error && data && typeof data === 'object') data.rating = { error: rating.error };
   return res.status(200).json(data);
 }
 
@@ -84,7 +122,7 @@ export async function report(req, res) {
   if (!REPORT_REASONS.has(reason)) {
     return res.status(400).json({ error: 'reason must be one of: ' + [...REPORT_REASONS].join(', ') });
   }
-  const cleanDetails = details ? String(details).slice(0, 1000) : null;
+  const cleanDetails = details ? String(details).slice(0, 200) : null;   // storage diet: the game's box is 200 chars
 
   const { error } = await supabase
     .from('level_reports')

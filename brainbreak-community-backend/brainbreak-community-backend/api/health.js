@@ -6,7 +6,8 @@
 // returns key values — only whether each is present, and whether a basic
 // public query succeeds.
 
-import { clientFor, handleCors } from './_lib/supabaseClients.js';
+import { clientFor, handleCors, serviceClient } from './_lib/supabaseClients.js';
+import { devConfigured } from './_lib/devAuth.js';
 
 export default async function handler(req, res) {
   if (handleCors(req, res)) return;
@@ -28,6 +29,19 @@ export default async function handler(req, res) {
     dbError = e.message;
   }
 
+  // Optional features: reported separately so a missing optional setup never turns the whole backend red.
+  let storyTable = false, storyFloors = 0, announcementsTable = false;
+  try {
+    const sb = serviceClient();
+    const s = await sb.from('story_levels').select('*', { count: 'exact', head: true });
+    if (!s.error) { storyTable = true; storyFloors = s.count || 0; }
+    const a = await sb.from('announcements').select('*', { count: 'exact', head: true });
+    announcementsTable = !a.error;
+  } catch (e) { /* ignore */ }
   const allOk = Object.values(envOk).every(Boolean) && dbOk;
-  return res.status(allOk ? 200 : 500).json({ ok: allOk, env: envOk, database: dbOk, dbError });
+  return res.status(allOk ? 200 : 500).json({
+    ok: allOk, env: envOk, database: dbOk, dbError,
+    live: { migration13: storyTable && announcementsTable, storyFloors },
+    dev: { passwordSet: devConfigured() },
+  });
 }

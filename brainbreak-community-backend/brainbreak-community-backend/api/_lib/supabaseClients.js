@@ -39,6 +39,9 @@ export function handleCors(req, res) {
   res.setHeader('Access-Control-Allow-Origin', '*');
   res.setHeader('Access-Control-Allow-Methods', 'GET, POST, PATCH, OPTIONS');
   res.setHeader('Access-Control-Allow-Headers', 'Content-Type, Authorization');
+  // Likes, favorites, leaderboards and names change constantly - no browser, WebView or CDN may
+  // ever serve an old copy of an API answer.
+  res.setHeader('Cache-Control', 'no-store, max-age=0');
   if (req.method === 'OPTIONS') {
     res.status(204).end();
     return true;
@@ -96,6 +99,7 @@ export async function requireAdmin(req, res) {
 // (which can contain table/column names or constraint internals).
 export function friendlyError(error) {
   const msg = (error && error.message) || '';
+  if (msg.includes('already taken')) return { status: 409, code: 'name_taken', message: 'That name is already taken \u2014 try another one.' };
   if (msg.includes('authentication required')) return { status: 401, message: 'Please sign in and try again.' };
   if (msg.includes('admin privileges required')) return { status: 403, message: "You don't have permission to do that." };
   if (msg.includes('not the owner')) return { status: 403, message: "You don't have permission to do that." };
@@ -109,6 +113,7 @@ export function friendlyError(error) {
   if (msg.includes('duplicate key') || error?.code === '23505') {
     return { status: 409, message: "You've already reported this level." };
   }
+  if (msg.includes('creator account restricted')) return { status: 403, message: 'Your creator account has been restricted, so you can no longer publish levels.' };
   if (msg.includes('removed level')) return { status: 409, message: 'This level was removed and can no longer be edited.' };
   return { status: 500, message: 'Something went wrong on our end. Please try again.' };
 }

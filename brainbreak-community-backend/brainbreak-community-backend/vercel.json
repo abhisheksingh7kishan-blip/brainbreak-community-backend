@@ -1,9 +1,19 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
+  "rewrites": [
+    { "source": "/dev", "destination": "/api/dev/page" },
+    { "source": "/admin", "destination": "/admin.html" },
+    { "source": "/api/live/:path*", "destination": "/api/live/[...path]" },
+    { "source": "/api/dev/:path*", "destination": "/api/dev/[...path]" },
+    { "source": "/api/community/levels/:path*", "destination": "/api/community/levels/[...path]" },
+    { "source": "/api/community/creators/:path*", "destination": "/api/community/creators/[...path]" },
+    { "source": "/api/community/interactions/:path*", "destination": "/api/community/interactions/[...path]" },
+    { "source": "/api/admin/:path*", "destination": "/api/admin/[...path]" }
+  ],
+  "functions": {
+    "api/dev/[...path].js": { "includeFiles": "private/**", "maxDuration": 30 }
+  },
   "crons": [
-    {
-      "path": "/api/cron/refresh-leaderboard",
-      "schedule": "0 3 * * *"
-    }
+    { "path": "/api/cron/refresh-leaderboard", "schedule": "0 3 * * *" }
   ]
 }

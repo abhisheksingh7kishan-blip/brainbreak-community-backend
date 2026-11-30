@@ -54,6 +54,17 @@
     white-space: pre-wrap; word-break: break-word;
   }
 
+  .links { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 16px; }
+  .link {
+    display: block; text-decoration: none; background: #12152c; border: 1px solid #23274a; border-radius: 12px;
+    padding: 14px; color: #eaf0ff;
+  }
+  .link:active { opacity: 0.75; }
+  .link b { display: block; font-size: 14px; margin-bottom: 4px; }
+  .link span { font-size: 11px; color: #8892b0; line-height: 1.4; display: block; }
+  .link.dev { border-color: #4b3a9a; }
+  .section { color: #8892b0; font-size: 11px; letter-spacing: 1.2px; text-transform: uppercase; margin: 22px 2px 8px; }
+  .hint { font-size: 11px; color: #ffcf5c; margin: -6px 2px 14px; display: none; line-height: 1.5; }
   .footer { display: flex; align-items: center; justify-content: space-between; color: #565c80; font-size: 11px; }
   #refreshBtn {
     background: transparent; border: 1px solid #2a2f4a; color: #8892b0; padding: 6px 10px;
@@ -94,6 +105,31 @@
       <span class="label">SUPABASE_SERVICE_ROLE_KEY configured</span>
       <span class="pill pending" id="pill-env-SUPABASE_SERVICE_ROLE_KEY">Checking</span>
     </div>
+  </div>
+
+  <div class="section">Live game features</div>
+  <div class="card">
+    <div class="row">
+      <span class="label">Story &amp; slider tables (migration 13)</span>
+      <span class="pill pending" id="pill-live">Checking</span>
+    </div>
+    <div class="row">
+      <span class="label">Live story floors online</span>
+      <span class="pill pending" id="pill-floors">—</span>
+    </div>
+    <div class="row">
+      <span class="label">Developer password set</span>
+      <span class="pill pending" id="pill-devpw">Checking</span>
+    </div>
+  </div>
+  <div class="hint" id="liveHint"></div>
+
+  <div class="section">Control center</div>
+  <div class="links">
+    <a class="link" href="/admin.html"><b>Admin panel</b><span>Reports, levels, bans, slider messages, live story</span></a>
+    <a class="link dev" href="/dev"><b>Developer game</b><span>Password protected. Build story levels that go live</span></a>
+    <a class="link" href="/api/health" target="_blank" rel="noopener"><b>Health (JSON)</b><span>Raw status of this backend</span></a>
+    <a class="link" href="/api/live/manifest" target="_blank" rel="noopener"><b>Live manifest</b><span>What the game downloads on start</span></a>
   </div>
 
   <div class="footer">
@@ -139,6 +175,15 @@
       setPill('pill-env-SUPABASE_URL', !!(data.env && data.env.SUPABASE_URL));
       setPill('pill-env-SUPABASE_ANON_KEY', !!(data.env && data.env.SUPABASE_ANON_KEY));
       setPill('pill-env-SUPABASE_SERVICE_ROLE_KEY', !!(data.env && data.env.SUPABASE_SERVICE_ROLE_KEY));
+
+      const lv = data.live || {}, dv = data.dev || {};
+      setPill('pill-live', !!lv.migration13);
+      const fl = document.getElementById('pill-floors'); fl.className = 'pill ' + (lv.migration13 ? 'ok' : 'bad'); fl.textContent = lv.migration13 ? String(lv.storyFloors || 0) : 'n/a';
+      const dp = document.getElementById('pill-devpw'); dp.className = 'pill ' + (dv.passwordSet ? 'ok' : 'bad'); dp.textContent = dv.passwordSet ? 'Yes' : 'Not set';
+      const hint = [];
+      if (!lv.migration13) hint.push('Run sql/13_story_live_admin.sql in the Supabase SQL editor to enable live story floors, slider messages and bans.');
+      if (!dv.passwordSet) hint.push('Add DEV_PASSWORD (8+ characters) in Vercel \u2192 Settings \u2192 Environment Variables and redeploy to unlock the Developer game.');
+      const hb = document.getElementById('liveHint'); hb.style.display = hint.length ? 'block' : 'none'; hb.innerHTML = hint.join('<br>');
 
       if (data.ok) {
         mainDot.className = 'dot ok';

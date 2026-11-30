@@ -6,6 +6,8 @@ feature built so far: creator profiles, level publish/unpublish, Discover
 categories), and achievements. Nothing here needs an existing backend —
 this is the whole thing, from zero.
 
+> **Live Story / Admin / Developer game:** see UPGRADE_GUIDE.md (run sql/13 and set DEV_PASSWORD).
+
 ## What's in here
 
 ```
@@ -245,3 +247,27 @@ already attaches automatically — nothing extra to build there.
 - **Report reasons beyond the fixed 5** (`broken`/`inappropriate`/`spam`/
   `exploit`/`other`) — matches `public.report_reason`'s enum; adding a new
   reason means an additive enum value plus one line in `report.js`.
+
+
+## Achievements, titles & badge showcase (migration 8)
+
+Added without a new Vercel function (still 8 deployed): it is one more route inside the existing creators dispatcher.
+
+| Route | Purpose |
+|---|---|
+| `GET  /api/community/creators/me/achievements` | The signed-in player's trophies, equipped title and showcase (no writes). |
+| `POST /api/community/creators/me/achievements` | Body `{ events:[{a,t}], title?, fav? }` — records newly observed trophies, applies a validated title/showcase change, returns the new state. |
+
+Trust model:
+
+* **Server-verified (creator) trophies** stay in `creator_achievements`, granted only by `sync_creator_achievements()`
+  from `creator_stats`. Migration 8 adds `architect_of_chaos` (5 published) and `creator_milestone` (10 published).
+* **Client-observed (player) trophies** — Story / skill / persistence / participation — live in `player_achievements`.
+  The game simulates itself, so the server cannot re-verify a run: these are recognition only, validated against the
+  `player_achievement_defs` allow-list, de-duplicated by primary key, capped at 100 events per request, and written only by
+  `sync_my_achievements()` (SECURITY DEFINER, identity from `auth.uid()`, executed with the player's own token).
+  Never use them to pay out anything.
+* **Titles / showcase** can only reference trophies the caller owns (either kind). `get_creator_profile()` now also returns
+  `equippedTitle` and `showcase` (ids only).
+
+Apply `sql/8_player_achievements_titles.sql` after 1–7. It is additive and safe to re-run.

@@ -14,7 +14,9 @@
 // otherwise, exactly like the original single-purpose files did):
 //
 //   GET /api/community/creators/leaderboard
+//   GET /api/community/creators/search?q=
 //   GET /api/community/creators/me/levels
+//   GET|POST /api/community/creators/me/achievements
 //   GET /api/community/creators/:id/levels
 //   GET /api/community/creators/:id/achievements
 //   GET /api/community/creators/:id
@@ -22,10 +24,12 @@
 import { handleCors, pathSegments } from '../../_lib/supabaseClients.js';
 import {
   getLeaderboard,
+  searchCreators,
   getProfile,
   getAchievements,
   getLevels,
   getMyLevels,
+  myAchievements,
 } from '../../../src/controllers/creators.js';
 
 export default async function handler(req, res) {
@@ -37,8 +41,17 @@ export default async function handler(req, res) {
     return getLeaderboard(req, res);
   }
 
+  if (segments.length === 1 && segments[0] === 'search') {
+    return searchCreators(req, res);
+  }
+
   if (segments.length === 2 && segments[0] === 'me' && segments[1] === 'levels') {
     return getMyLevels(req, res);
+  }
+
+  // MUST come before the generic /:id/achievements route below, or 'me' would be treated as a creator id.
+  if (segments.length === 2 && segments[0] === 'me' && segments[1] === 'achievements') {
+    return myAchievements(req, res);
   }
 
   if (segments.length === 2 && segments[1] === 'levels') {

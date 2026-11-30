@@ -12,9 +12,10 @@
 //   POST /api/community/interactions/like
 //   POST /api/community/interactions/favorite
 //   POST /api/community/interactions/play
+//   GET|POST /api/community/interactions/challenges
 
 import { handleCors, pathSegments } from '../../_lib/supabaseClients.js';
-import { like, favorite, play } from '../../../src/controllers/interactions.js';
+import { like, favorite, play, challenges } from '../../../src/controllers/interactions.js';
 
 export default async function handler(req, res) {
   if (handleCors(req, res)) return;
@@ -24,6 +25,7 @@ export default async function handler(req, res) {
   if (segments.length === 1 && segments[0] === 'like') return like(req, res);
   if (segments.length === 1 && segments[0] === 'favorite') return favorite(req, res);
   if (segments.length === 1 && segments[0] === 'play') return play(req, res);
+  if (segments.length === 1 && segments[0] === 'challenges') return challenges(req, res);
 
   return res.status(404).json({ error: 'not_found', debug: { url: req.url, segments } });
 }
