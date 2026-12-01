@@ -1,0 +1,235 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Community World — Admin</title>
+<style>
+  :root { color-scheme: dark; }
+  body { margin:0; font-family:-apple-system,system-ui,sans-serif; background:#0b0d18; color:#eaf0ff; }
+  .wrap { max-width:640px; margin:0 auto; padding:16px 14px 70px; }
+  h1 { font-size:18px; letter-spacing:1px; margin:0; }
+  h2 { font-size:14px; margin:18px 0 8px; color:#c8cfe6; }
+  .sub { color:#8892b0; font-size:12px; margin:2px 0 14px; line-height:1.45; }
+  input, textarea, select { width:100%; box-sizing:border-box; padding:10px 12px; margin-bottom:8px; border-radius:8px; border:1px solid #2a2f4a; background:#10132a; color:#fff; font-size:14px; font-family:inherit; }
+  textarea { min-height:70px; resize:vertical; }
+  label { display:block; font-size:11px; color:#8892b0; margin:6px 0 3px; }
+  button { padding:9px 12px; border-radius:8px; border:none; font-size:12px; font-weight:700; cursor:pointer; background:#2a2f4a; color:#eaf0ff; }
+  button:disabled { opacity:.5; }
+  .primary { background:linear-gradient(90deg,#36D9FF,#8B5CFF); color:#04061a; }
+  .danger { background:#ff4f5e; color:#fff; }
+  .ok { background:#1f7a4d; color:#fff; }
+  #loginBox { max-width:320px; margin:60px auto; }
+  #loginBox button { width:100%; padding:12px; }
+  #err { color:#ff8a90; font-size:12px; min-height:16px; margin-bottom:8px; }
+  .top { display:flex; justify-content:space-between; align-items:center; gap:8px; }
+  .top a { color:#8892b0; font-size:11px; text-decoration:none; border:1px solid #2a2f4a; padding:6px 10px; border-radius:8px; }
+  .tabs { display:flex; gap:6px; overflow-x:auto; margin:14px 0; padding-bottom:4px; }
+  .tabs button { white-space:nowrap; background:#12152c; border:1px solid #23274a; color:#8892b0; }
+  .tabs button.on { background:#232850; color:#fff; border-color:#4b3a9a; }
+  .stats { display:grid; grid-template-columns:repeat(3,1fr); gap:8px; margin-bottom:6px; }
+  .stat { background:#12152c; border:1px solid #23274a; border-radius:10px; padding:10px; text-align:center; }
+  .stat b { display:block; font-size:18px; } .stat span { font-size:10px; color:#8892b0; }
+  .card { background:#12152c; border:1px solid #23274a; border-radius:12px; padding:12px; margin-bottom:10px; }
+  .card .t { font-weight:700; font-size:14px; word-break:break-word; }
+  .card .m { color:#8892b0; font-size:11px; margin-top:4px; line-height:1.5; }
+  .card .a { margin-top:10px; display:flex; gap:8px; flex-wrap:wrap; }
+  .tag { display:inline-block; font-size:10px; padding:2px 7px; border-radius:6px; background:#2a2f4a; margin-left:6px; vertical-align:middle; }
+  .tag.bad { background:#5a1d26; color:#ffb3ba; } .tag.good { background:#154a34; color:#8bf0bf; }
+  .row2 { display:flex; gap:8px; } .row2 > * { flex:1; }
+  .warn { background:rgba(255,207,92,.1); border:1px solid rgba(255,207,92,.3); color:#ffcf5c; font-size:12px; padding:10px; border-radius:10px; margin-bottom:10px; line-height:1.5; }
+  .empty { text-align:center; color:#8892b0; padding:30px 0; font-size:13px; }
+  .pager { display:flex; justify-content:center; gap:10px; margin-top:6px; }
+  #toast { position:fixed; left:50%; bottom:22px; transform:translateX(-50%); background:#232850; border:1px solid #4b3a9a; padding:10px 16px; border-radius:10px; font-size:13px; display:none; max-width:90vw; z-index:9; }
+  .swatch { display:inline-block; width:12px; height:12px; border-radius:50%; vertical-align:middle; margin-right:6px; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div id="loginBox">
+    <h1>Admin Login</h1>
+    <div class="sub">Sign in with the admin account from Supabase → Authentication → Users (profile role = 'admin').</div>
+    <input id="email" type="email" placeholder="admin@example.com" autocomplete="username">
+    <input id="password" type="password" placeholder="Password" autocomplete="current-password">
+    <div id="err"></div>
+    <button class="primary" id="loginBtn">Sign In</button>
+  </div>
+
+  <div id="dash" style="display:none">
+    <div class="top">
+      <div><h1>Admin</h1><div class="sub" style="margin:2px 0 0">Community World &amp; live game control</div></div>
+      <div style="display:flex;gap:6px"><a href="/">Status</a><a href="/dev">Developer</a><button id="logout" style="font-size:11px;background:transparent;border:1px solid #2a2f4a;color:#8892b0">Sign out</button></div>
+    </div>
+    <div class="tabs" id="tabs">
+      <button data-t="reports" class="on">Reports</button><button data-t="levels">Levels</button><button data-t="creators">Creators</button>
+      <button data-t="messages">Messages</button><button data-t="story">Story</button>
+    </div>
+    <div id="stats" class="stats"></div>
+    <div id="view"></div>
+  </div>
+</div>
+<div id="toast"></div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js"></script>
+<script>
+(async function () {
+  const $ = (id) => document.getElementById(id);
+  const esc = (s) => String(s == null ? '' : s).replace(/[&<>"']/g, (c) => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[c]));
+  let sb = null, tab = 'reports', page = 1, q = '', filter = '';
+
+  // Supabase URL / anon key come from the backend's own environment (they're public values) — nothing to edit here.
+  try {
+    const cfg = await (await fetch('/api/live/config')).json();
+    if (!cfg.supabaseUrl || !cfg.anonKey) throw new Error('missing');
+    sb = supabase.createClient(cfg.supabaseUrl, cfg.anonKey);
+  } catch (e) { $('err').textContent = 'Backend is missing SUPABASE_URL / SUPABASE_ANON_KEY (see the status page).'; return; }
+
+  function toast(m) { const t = $('toast'); t.textContent = m; t.style.display = 'block'; clearTimeout(toast.h); toast.h = setTimeout(() => { t.style.display = 'none'; }, 3200); }
+  async function api(path, method, body) {
+    const { data } = await sb.auth.getSession();
+    if (!data.session) throw new Error('Signed out');
+    const r = await fetch('/api/admin/' + path, { method: method || 'GET', headers: Object.assign({ Authorization: 'Bearer ' + data.session.access_token }, body ? { 'Content-Type': 'application/json' } : {}), body: body ? JSON.stringify(body) : undefined });
+    const j = await r.json().catch(() => ({}));
+    if (!r.ok) throw new Error(r.status === 403 ? 'This account is not an admin.' : (j.error || 'Request failed'));
+    return j;
+  }
+  const act = async (fn, okMsg) => { try { await fn(); if (okMsg) toast(okMsg); render(); } catch (e) { toast(e.message); } };
+
+  async function showIfSignedIn() {
+    const { data } = await sb.auth.getSession();
+    if (!data.session) return;
+    $('loginBox').style.display = 'none'; $('dash').style.display = 'block'; render();
+  }
+  $('loginBtn').onclick = async () => {
+    $('err').textContent = '';
+    const { error } = await sb.auth.signInWithPassword({ email: $('email').value.trim(), password: $('password').value });
+    if (error) { $('err').textContent = error.message; return; }
+    showIfSignedIn();
+  };
+  $('logout').onclick = async () => { await sb.auth.signOut(); $('dash').style.display = 'none'; $('loginBox').style.display = 'block'; };
+  $('tabs').onclick = (e) => { const b = e.target.closest('button[data-t]'); if (!b) return; tab = b.dataset.t; page = 1; q = ''; filter = ''; document.querySelectorAll('#tabs button').forEach((x) => x.classList.toggle('on', x === b)); render(); };
+
+  async function render() {
+    api('stats').then((s) => {
+      $('stats').innerHTML = [['Live levels', s.publishedLevels], ['Pending reports', s.pendingReports], ['Banned', s.bannedCreators], ['Story floors online', s.storyLiveFloors], ['Slider messages', s.activeAnnouncements], ['Removed levels', s.removedLevels]]
+        .map((x) => `<div class="stat"><b>${x[1]}</b><span>${x[0]}</span></div>`).join('');
+    }).catch(() => {});
+    const v = $('view'); v.innerHTML = '<div class="empty">Loading…</div>';
+    try { await ({ reports, levels, creators, messages, story }[tab])(v); } catch (e) { v.innerHTML = `<div class="warn">${esc(e.message)}</div>`; }
+  }
+  const pager = (hasMore) => `<div class="pager">${page > 1 ? '<button data-pg="-1">← Prev</button>' : ''}${hasMore ? '<button data-pg="1">Next →</button>' : ''}</div>`;
+  const searchBar = (ph, extra) => `<div class="row2"><input id="q" placeholder="${ph}" value="${esc(q)}">${extra || ''}<button id="go" style="flex:0 0 70px;margin-bottom:8px">Search</button></div>`;
+  function wireList(v) {
+    const go = v.querySelector('#go'); if (go) { go.onclick = () => { q = v.querySelector('#q').value; page = 1; render(); }; v.querySelector('#q').onkeydown = (e) => { if (e.key === 'Enter') go.click(); }; }
+    v.querySelectorAll('[data-pg]').forEach((b) => { b.onclick = () => { page += Number(b.dataset.pg); render(); }; });
+  }
+
+  // ---------------- Reports ----------------
+  const REASONS = { broken: 'Broken', inappropriate: 'Inappropriate', spam: 'Spam', exploit: 'Exploit', other: 'Other' };
+  async function reports(v) {
+    const d = await api('reports/list?status=pending');
+    if (!d.reports.length) { v.innerHTML = '<div class="empty">No pending reports. 🎉</div>'; return; }
+    v.innerHTML = d.reports.map((r) => `<div class="card"><div class="t">${esc(r.level ? r.level.name : 'Level unavailable')}</div>
+      <div class="m">by ${esc(r.level ? r.level.creatorName : 'Unknown')} · reported by ${esc(r.reporterName)} · ${new Date(r.createdAt).toLocaleString()}<span class="tag">${esc(REASONS[r.reason] || r.reason)}</span></div>
+      ${r.details ? `<div class="m" style="color:#c8cfe6;white-space:pre-wrap">${esc(r.details)}</div>` : ''}
+      <div class="a"><button class="danger" data-rv="${esc(r.id)}" data-a="remove_level">Remove level</button><button data-rv="${esc(r.id)}" data-a="dismiss">Dismiss</button></div></div>`).join('');
+    v.querySelectorAll('[data-rv]').forEach((b) => b.onclick = () => {
+      if (b.dataset.a === 'remove_level' && !confirm('Remove this level for everyone?')) return;
+      act(() => api('reports/review', 'POST', { reportId: b.dataset.rv, action: b.dataset.a }), 'Done');
+    });
+  }
+
+  // ---------------- Community levels ----------------
+  async function levels(v) {
+    const d = await api(`levels/list?status=${filter || 'published'}&page=${page}&q=${encodeURIComponent(q)}`);
+    v.innerHTML = searchBar('Search level title', `<select id="st" style="flex:0 0 110px"><option value="published">Live</option><option value="removed">Removed</option></select>`) +
+      (d.items.length ? d.items.map((l) => `<div class="card"><div class="t">${esc(l.title)}<span class="tag ${l.status === 'removed' ? 'bad' : 'good'}">${esc(l.status)}</span></div>
+        <div class="m">by ${esc(l.creator)} · ${l.plays || 0} plays · ${l.likes || 0} likes</div>
+        <div class="a">${l.status === 'removed' ? `<button class="ok" data-restore="${esc(l.id)}">Restore</button>` : `<button class="danger" data-remove="${esc(l.id)}">Remove</button>`}
+        <button data-ban="${esc(l.creatorId)}" data-name="${esc(l.creator)}">Ban creator</button></div></div>`).join('') : '<div class="empty">Nothing here.</div>') + pager(d.hasMore);
+    const st = v.querySelector('#st'); st.value = filter || 'published'; st.onchange = () => { filter = st.value; page = 1; render(); };
+    wireList(v); wireBan(v);
+    v.querySelectorAll('[data-remove]').forEach((b) => b.onclick = () => { const r = prompt('Reason (optional):', ''); if (r === null) return; act(() => api('levels/remove', 'POST', { levelId: b.dataset.remove, reason: r }), 'Level removed'); });
+    v.querySelectorAll('[data-restore]').forEach((b) => b.onclick = () => act(() => api('levels/restore', 'POST', { levelId: b.dataset.restore }), 'Level restored'));
+  }
+  function wireBan(v) {
+    v.querySelectorAll('[data-ban]').forEach((b) => b.onclick = () => {
+      if (!confirm(`Ban ${b.dataset.name}? Their published levels are taken down and they can no longer publish.`)) return;
+      const r = prompt('Reason (shown only to admins):', ''); if (r === null) return;
+      act(async () => { const j = await api('creators/ban', 'POST', { creatorId: b.dataset.ban, reason: r }); toast(`Banned. ${j.levelsRemoved} level(s) removed.`); });
+    });
+  }
+
+  // ---------------- Creators ----------------
+  async function creators(v) {
+    const d = await api(`creators/list?page=${page}&q=${encodeURIComponent(q)}&banned=${filter === 'banned' ? 1 : 0}`);
+    v.innerHTML = searchBar('Search creator name', `<select id="st" style="flex:0 0 110px"><option value="">All</option><option value="banned">Banned</option></select>`) +
+      (d.items.length ? d.items.map((c) => `<div class="card"><div class="t">${esc(c.name)}${c.banned ? '<span class="tag bad">BANNED</span>' : ''}</div>
+        <div class="m">${c.published || 0} published · ${c.plays || 0} plays${c.banned && c.banReason ? ' · reason: ' + esc(c.banReason) : ''}</div>
+        <div class="a">${c.banned ? `<button class="ok" data-unban="${esc(c.id)}">Unban (restore levels)</button><button data-unban2="${esc(c.id)}">Unban only</button>` : `<button class="danger" data-ban="${esc(c.id)}" data-name="${esc(c.name)}">Ban creator</button>`}</div></div>`).join('') : '<div class="empty">No creators found.</div>') + pager(d.hasMore);
+    const st = v.querySelector('#st'); st.value = filter; st.onchange = () => { filter = st.value; page = 1; render(); };
+    wireList(v); wireBan(v);
+    v.querySelectorAll('[data-unban]').forEach((b) => b.onclick = () => act(async () => { const j = await api('creators/unban', 'POST', { creatorId: b.dataset.unban, restore: true }); toast(`Unbanned. ${j.levelsRestored} level(s) restored.`); }));
+    v.querySelectorAll('[data-unban2]').forEach((b) => b.onclick = () => act(() => api('creators/unban', 'POST', { creatorId: b.dataset.unban2, restore: false }), 'Unbanned'));
+  }
+
+  // ---------------- Slider messages ----------------
+  const toLocal = (iso) => { if (!iso) return ''; const d = new Date(iso); return new Date(d - d.getTimezoneOffset() * 60000).toISOString().slice(0, 16); };
+  async function messages(v) {
+    const d = await api('announcements/list');
+    v.innerHTML = `<div class="sub">Messages appear as extra slides at the front of the Community World slider. Tapping one opens a full announcement page showing the details below. With no active message nothing extra is shown. Keep the slider text very short.</div>
+      <div class="card"><div class="t" id="mf-h">New message</div><input type="hidden" id="mf-id">
+        <label>Small label (e.g. EVENT, UPDATE)</label><input id="mf-k" maxlength="30" value="ANNOUNCEMENT">
+        <label>Headline (max 60)</label><input id="mf-t" maxlength="60">
+        <label>Short text for the slider (max 160)</label><textarea id="mf-b" maxlength="160" style="min-height:54px"></textarea>
+        <label>Full details for the announcement page (optional, max 900 — blank line = new paragraph)</label><textarea id="mf-d" maxlength="900" style="min-height:110px"></textarea>
+        <div class="row2"><div><label>Colour</label><input id="mf-c" type="color" value="#36d9ff" style="height:40px;padding:2px"></div><div><label>Order (low = first)</label><input id="mf-s" type="number" value="0"></div></div>
+        <div class="row2"><div><label>Show from (optional)</label><input id="mf-from" type="datetime-local"></div><div><label>Hide after (optional)</label><input id="mf-to" type="datetime-local"></div></div>
+        <label><input type="checkbox" id="mf-a" checked style="width:auto;margin:0 6px 0 0"> Active</label>
+        <div class="a"><button class="primary" id="mf-save">Save message</button><button id="mf-new">Clear form</button></div></div>
+      <h2>Messages (${d.items.length})</h2>` +
+      (d.items.length ? d.items.map((a) => {
+        const now = Date.now(), live = a.active && (!a.starts_at || new Date(a.starts_at) <= now) && (!a.ends_at || new Date(a.ends_at) > now);
+        return `<div class="card"><div class="t"><span class="swatch" style="background:${esc(a.color)}"></span>${esc(a.title)}<span class="tag ${live ? 'good' : ''}">${live ? 'LIVE' : (a.active ? 'scheduled/expired' : 'off')}</span></div>
+          <div class="m">${esc(a.kicker)} · ${esc(a.body)}${a.starts_at ? '<br>from ' + new Date(a.starts_at).toLocaleString() : ''}${a.ends_at ? '<br>until ' + new Date(a.ends_at).toLocaleString() : ''}</div>
+          <div class="a"><button data-edit='${esc(JSON.stringify(a))}'>Edit</button><button data-tog="${esc(a.id)}" data-on="${a.active ? 1 : 0}">${a.active ? 'Turn off' : 'Turn on'}</button><button class="danger" data-del="${esc(a.id)}">Delete</button></div></div>`;
+      }).join('') : '<div class="empty">No messages. The slider shows only its normal slides.</div>');
+    const clear = () => { ['mf-id', 'mf-t', 'mf-b', 'mf-d', 'mf-from', 'mf-to'].forEach((i) => { v.querySelector('#' + i).value = ''; }); v.querySelector('#mf-k').value = 'ANNOUNCEMENT'; v.querySelector('#mf-c').value = '#36d9ff'; v.querySelector('#mf-s').value = 0; v.querySelector('#mf-a').checked = true; v.querySelector('#mf-h').textContent = 'New message'; };
+    v.querySelector('#mf-new').onclick = clear;
+    v.querySelector('#mf-save').onclick = () => act(() => api('announcements/save', 'POST', {
+      id: v.querySelector('#mf-id').value || undefined, kicker: v.querySelector('#mf-k').value, title: v.querySelector('#mf-t').value, body: v.querySelector('#mf-b').value, details: v.querySelector('#mf-d').value,
+      color: v.querySelector('#mf-c').value, sort: v.querySelector('#mf-s').value, active: v.querySelector('#mf-a').checked,
+      startsAt: v.querySelector('#mf-from').value ? new Date(v.querySelector('#mf-from').value).toISOString() : null, endsAt: v.querySelector('#mf-to').value ? new Date(v.querySelector('#mf-to').value).toISOString() : null }), 'Saved — players see it within about a minute');
+    v.querySelectorAll('[data-edit]').forEach((b) => b.onclick = () => { const a = JSON.parse(b.dataset.edit); v.querySelector('#mf-id').value = a.id; v.querySelector('#mf-k').value = a.kicker; v.querySelector('#mf-t').value = a.title; v.querySelector('#mf-b').value = a.body; v.querySelector('#mf-d').value = a.details || ''; v.querySelector('#mf-c').value = a.color; v.querySelector('#mf-s').value = a.sort; v.querySelector('#mf-a').checked = a.active; v.querySelector('#mf-from').value = toLocal(a.starts_at); v.querySelector('#mf-to').value = toLocal(a.ends_at); v.querySelector('#mf-h').textContent = 'Editing message'; window.scrollTo(0, 0); });
+    v.querySelectorAll('[data-tog]').forEach((b) => b.onclick = () => { const item = d.items.find((x) => x.id === b.dataset.tog);
+      act(() => api('announcements/save', 'POST', { id: item.id, kicker: item.kicker, title: item.title, body: item.body, details: item.details || '', color: item.color, sort: item.sort, active: !item.active, startsAt: item.starts_at, endsAt: item.ends_at }), item.active ? 'Turned off' : 'Turned on'); });
+    v.querySelectorAll('[data-del]').forEach((b) => b.onclick = () => { if (confirm('Delete this message?')) act(() => api('announcements/delete', 'POST', { id: b.dataset.del }), 'Deleted'); });
+  }
+
+  // ---------------- Live story ----------------
+  async function story(v) {
+    const d = await api('story/list');
+    const last = d.base + d.items.length;
+    v.innerHTML = `<div class="sub">Floors 1–${d.base} are built into the app. Floors ${d.base + 1}+ are live and download to players automatically. Create or edit them in the <a href="/dev" style="color:#36D9FF">Developer game</a> — saving there publishes instantly.</div>
+      <div class="card"><div class="t">Import floors from a backup file</div><div class="m">Upload a JSON backup ({"168":{…},"169":{…}}). Floors ${d.base} and below are ignored; floors must continue the sequence.</div>
+        <input type="file" id="imp" accept=".json,.txt,application/json" style="margin-top:8px"><div class="a"><button class="primary" id="impGo">Import</button></div></div>` +
+      (d.items.length ? d.items.map((f, i) => `<div class="card"><div class="t">Floor ${f.floor}<span class="tag">v${f.version}</span></div>
+        <div class="m">${f.objects} objects · ${f.platforms} platforms · ${f.timeLimit == null ? 'no time limit' : f.timeLimit + 's'} · updated ${new Date(f.updatedAt).toLocaleString()}</div>
+        <div class="a"><button data-mv="${f.floor}" data-d="up" ${i === 0 ? 'disabled' : ''}>↑ Move up</button><button data-mv="${f.floor}" data-d="down" ${f.floor === last ? 'disabled' : ''}>↓ Move down</button>
+        <button data-dl="${f.floor}">Download JSON</button><button class="danger" data-rm="${f.floor}">Remove</button></div></div>`).join('') : '<div class="empty">No live floors yet. Build the first one in the Developer game.</div>');
+    v.querySelectorAll('[data-mv]').forEach((b) => b.onclick = () => act(() => api('story/move', 'POST', { floor: Number(b.dataset.mv), dir: b.dataset.d }), 'Moved'));
+    v.querySelectorAll('[data-rm]').forEach((b) => b.onclick = () => { const f = Number(b.dataset.rm); if (confirm(`Remove floor ${f}? Every later floor moves down one number (progress of players who are past this point shifts with them).`)) act(() => api('story/delete', 'POST', { floor: f }), 'Removed'); });
+    v.querySelectorAll('[data-dl]').forEach((b) => b.onclick = async () => { try { const j = await api('story/get?floor=' + b.dataset.dl); const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([JSON.stringify({ [j.floor]: j.def })], { type: 'application/json' })); a.download = 'floor-' + j.floor + '.json'; a.click(); } catch (e) { toast(e.message); } });
+    v.querySelector('#impGo').onclick = async () => {
+      const f = v.querySelector('#imp').files[0]; if (!f) { toast('Choose a file first'); return; }
+      let floors; try { const j = JSON.parse(await f.text()); floors = j.floors || j; } catch (e) { toast('That file is not valid JSON'); return; }
+      act(async () => { const r = await api('story/import', 'POST', { floors }); toast(`Imported ${r.imported} floor(s)`); });
+    };
+  }
+
+  showIfSignedIn();
+})();
+</script>
+</body>
+</html>
