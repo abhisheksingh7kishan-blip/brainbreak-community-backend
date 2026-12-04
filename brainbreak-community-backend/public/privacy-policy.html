@@ -1,0 +1,332 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Privacy Policy — Failforge</title>
+<meta name="description" content="How the Failforge game and its Community World online features handle your information.">
+<meta name="robots" content="index, follow">
+<meta name="theme-color" content="#070920">
+<style>
+  :root {
+    --bg: #070920; --panel: #0d1030; --panel2: #121540; --line: #252a5c;
+    --text: #dfe6ff; --dim: #a9b4e0; --head: #ffffff;
+    --cyan: #36D9FF; --mag: #FF2FD0; --pur: #8B5CFF; --warn: #ffd84d;
+  }
+  *, *::before, *::after { box-sizing: border-box; }
+  html { scroll-behavior: smooth; -webkit-text-size-adjust: 100%; }
+  body {
+    margin: 0; background: var(--bg); color: var(--text);
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    font-size: 16px; line-height: 1.65;
+    background-image: radial-gradient(ellipse 80% 40% at 50% 0%, rgba(139,92,255,.22), transparent 70%),
+                      radial-gradient(ellipse 60% 30% at 100% 20%, rgba(54,217,255,.10), transparent 70%);
+    background-repeat: no-repeat;
+  }
+  a { color: var(--cyan); text-underline-offset: 3px; }
+  a:hover { color: #fff; }
+  a:focus-visible, summary:focus-visible { outline: 3px solid var(--warn); outline-offset: 3px; border-radius: 4px; }
+  .skip { position: absolute; left: -999px; top: 8px; background: var(--warn); color: #000; padding: 8px 14px; border-radius: 6px; z-index: 10; }
+  .skip:focus { left: 8px; }
+  .wrap { width: 100%; max-width: 820px; margin: 0 auto; padding: 0 20px; }
+
+  header.hero { padding: 44px 0 26px; border-bottom: 1px solid var(--line); }
+  .brand { display: inline-flex; align-items: center; gap: 10px; text-decoration: none; margin-bottom: 22px; }
+  .logo { width: 36px; height: 36px; background: linear-gradient(135deg, var(--cyan), var(--pur) 55%, var(--mag)); clip-path: polygon(25% 4%, 75% 4%, 100% 50%, 75% 96%, 25% 96%, 0 50%); }
+  .brand span { font-weight: 900; letter-spacing: .22em; color: var(--head); font-size: 15px; }
+  h1 { margin: 0 0 10px; color: var(--head); font-size: clamp(1.9rem, 6.4vw, 2.9rem); line-height: 1.1; font-weight: 900; letter-spacing: -.01em; }
+  h1 em { font-style: normal; background: linear-gradient(90deg, var(--cyan), var(--mag)); -webkit-background-clip: text; background-clip: text; color: transparent; }
+  .meta { color: var(--dim); font-size: .92rem; margin: 0; }
+
+  .card { background: linear-gradient(160deg, var(--panel2), var(--panel)); border: 1px solid var(--line); border-radius: 14px; padding: 18px 20px; margin: 24px 0; }
+  .card h2 { margin-top: 0; }
+  .card ul { margin-bottom: 0; }
+
+  nav.toc { margin: 24px 0; }
+  nav.toc h2 { font-size: .8rem; letter-spacing: .18em; text-transform: uppercase; color: var(--dim); margin: 0 0 10px; }
+  nav.toc ol { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; counter-reset: t; }
+  nav.toc li { counter-increment: t; }
+  nav.toc a { display: block; padding: 10px 12px; border: 1px solid var(--line); border-radius: 10px; background: var(--panel); text-decoration: none; color: var(--text); font-size: .93rem; min-height: 44px; }
+  nav.toc a::before { content: counter(t, decimal-leading-zero) "  "; color: var(--cyan); font-weight: 800; }
+  nav.toc a:hover { border-color: var(--pur); }
+
+  main section { padding-top: 12px; scroll-margin-top: 14px; }
+  h2 { color: var(--head); font-size: clamp(1.25rem, 4.4vw, 1.6rem); line-height: 1.25; margin: 34px 0 12px; padding-left: 14px; border-left: 4px solid var(--mag); }
+  h3 { color: var(--head); font-size: 1.05rem; margin: 22px 0 8px; }
+  p { margin: 0 0 14px; }
+  ul, ol.body { margin: 0 0 16px; padding-left: 22px; }
+  li { margin-bottom: 7px; }
+  strong { color: var(--head); }
+  :target > h2 { border-left-color: var(--cyan); }
+
+  .table-wrap { overflow-x: auto; margin: 0 0 18px; border: 1px solid var(--line); border-radius: 12px; }
+  table { border-collapse: collapse; width: 100%; min-width: 560px; font-size: .93rem; }
+  th, td { text-align: left; vertical-align: top; padding: 10px 12px; border-bottom: 1px solid var(--line); }
+  th { background: var(--panel2); color: var(--head); font-size: .8rem; letter-spacing: .06em; text-transform: uppercase; }
+  tr:last-child td { border-bottom: 0; }
+
+  .note { border-left: 4px solid var(--cyan); background: rgba(54,217,255,.07); padding: 12px 16px; border-radius: 0 10px 10px 0; margin: 0 0 16px; }
+  .todo { background: rgba(255,216,77,.14); outline: 2px dashed var(--warn); outline-offset: 2px; padding: 0 4px; border-radius: 3px; color: #fff; }
+  code { background: var(--panel2); padding: 1px 6px; border-radius: 5px; font-size: .9em; }
+
+  footer { margin: 50px 0 40px; padding-top: 20px; border-top: 1px solid var(--line); color: var(--dim); font-size: .9rem; }
+  .top { display: inline-block; margin-top: 8px; }
+
+  @media (max-width: 560px) {
+    body { font-size: 15.5px; }
+    .wrap { padding: 0 16px; }
+    header.hero { padding: 30px 0 20px; }
+    nav.toc ol { grid-template-columns: 1fr; }
+    .card { padding: 16px; }
+  }
+  @media (min-width: 900px) { body { font-size: 17px; } }
+  @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+  @media print {
+    body { background: #fff; color: #000; } a { color: #000; }
+    h1, h2, h3, strong, th { color: #000; } .card, .note, nav.toc a, th { background: #fff; border-color: #999; }
+    h1 em { color: #000; background: none; } nav.toc { display: none; }
+  }
+</style>
+</head>
+<body>
+<a class="skip" href="#content">Skip to the policy</a>
+
+<header class="hero">
+  <div class="wrap">
+    <a class="brand" href="/privacy-policy.html" aria-label="Failforge"><span class="logo" aria-hidden="true"></span><span>FAILFORGE</span></a>
+    <h1>Privacy <em>Policy</em></h1>
+    <p class="meta">Last updated: 4 December 2026 &nbsp;·&nbsp; Applies to the Failforge Android game and its online “Community World” features</p>
+  </div>
+</header>
+
+<div class="wrap">
+
+  <section class="card" aria-labelledby="glance">
+    <h2 id="glance">The short version</h2>
+    <ul>
+      <li><strong>You don’t need an email, phone number or real name</strong> to play. Failforge does not ask for them.</li>
+      <li><strong>Your progress and settings stay on your phone</strong> unless you use the online Community World.</li>
+      <li>Community World gives you an <strong>anonymous account</strong> (a random ID). The <strong>creator name you choose</strong>, the levels you publish and your stats are <strong>public</strong> to other players.</li>
+      <li>The game shows <strong>ads</strong> (Google AdMob). Ad companies may collect device and advertising data as described in <a href="#ads">section 7</a>.</li>
+      <li>There is currently <strong>no “delete my account” button</strong> in the game. <a href="#retention">Section 9</a> explains exactly what you can do and what we keep.</li>
+    </ul>
+  </section>
+
+  <nav class="toc" aria-label="Contents">
+    <h2>Contents</h2>
+    <ol>
+      <li><a href="#who">Who we are</a></li>
+      <li><a href="#collect">Information we collect</a></li>
+      <li><a href="#not-collected">What we do not collect</a></li>
+      <li><a href="#use">How we use information</a></li>
+      <li><a href="#storage">Where it is stored</a></li>
+      <li><a href="#public">What other players can see</a></li>
+      <li><a href="#ads">Advertising</a></li>
+      <li><a href="#sharing">Sharing and disclosure</a></li>
+      <li><a href="#retention">Retention and deletion</a></li>
+      <li><a href="#choices">Your choices and rights</a></li>
+      <li><a href="#children">Children’s privacy</a></li>
+      <li><a href="#security">Security</a></li>
+      <li><a href="#international">International processing</a></li>
+      <li><a href="#changes">Changes to this policy</a></li>
+      <li><a href="#contact">Contact us</a></li>
+    </ol>
+  </nav>
+
+  <main id="content">
+
+    <section id="who">
+      <h2>1. Who we are</h2>
+      <p>Failforge (“the game”, “we”, “us”) is a mobile game developed and operated by its developer. This policy explains what information the game and its online services handle, why, and what choices you have.</p>
+      <p>Questions about privacy can be sent to the contact address in <a href="#contact">section 15</a>.</p>
+    </section>
+
+    <section id="collect">
+      <h2>2. Information we collect</h2>
+
+      <h3>2.1 Stored only on your device</h3>
+      <p>The game saves the following in your device’s local storage so it can work offline. This information is <strong>not sent to our servers</strong>:</p>
+      <ul>
+        <li>Story progress, best times, scores, tokens, skins and unlocked items.</li>
+        <li>Your settings (for example sound and control options).</li>
+        <li>Achievements and levels you create or save locally.</li>
+        <li>On-device play statistics (for example which hazards you die to and how long floors take). The game uses these <em>locally</em> to adapt its behaviour; they are not uploaded.</li>
+        <li>A local cache of Story floors and announcements downloaded from our server, so the game keeps working offline.</li>
+      </ul>
+      <p>Uninstalling the game or clearing its app data removes this information from your device.</p>
+
+      <h3>2.2 When you use Community World (online features)</h3>
+      <p>Community World needs an internet connection. When you use it, the following is created and sent to our servers:</p>
+      <div class="table-wrap" role="region" aria-label="Online data table" tabindex="0">
+      <table>
+        <thead><tr><th>Information</th><th>What it is</th><th>How it arises</th></tr></thead>
+        <tbody>
+          <tr><td><strong>Anonymous account</strong></td><td>A randomly generated unique ID and a sign-in token. No email, password or phone number is involved.</td><td>Created automatically the first time you use an online feature.</td></tr>
+          <tr><td><strong>Creator profile</strong></td><td>An automatically generated username and the <strong>display name you choose</strong>.</td><td>You enter the display name yourself. Please do not use your real name or other personal details.</td></tr>
+          <tr><td><strong>Levels you publish</strong></td><td>The level layout, its title and description, a computed difficulty rating, version history and publishing times.</td><td>When you press publish. Titles and descriptions are text you write.</td></tr>
+          <tr><td><strong>Interactions</strong></td><td>Likes, favourites and plays of levels, linked to your anonymous ID. A short-lived record is used to stop repeated play-count spam.</td><td>When you like, favourite or play a community level.</td></tr>
+          <tr><td><strong>Friend challenges</strong></td><td>Sender, recipient, the level, the chosen preset, the completion time and status.</td><td>When you send or complete a challenge. You can find other creators by searching display names.</td></tr>
+          <tr><td><strong>Achievements and titles</strong></td><td>Which achievements you earned and when, your equipped title and up to three showcased badges.</td><td>Synced from the game while you are online.</td></tr>
+          <tr><td><strong>Reports you send</strong></td><td>The level reported, your reason, an optional note (up to 200 characters) and your anonymous ID.</td><td>When you report a level.</td></tr>
+          <tr><td><strong>Moderation records</strong></td><td>Whether a level was removed and, if a creator is restricted, the reason recorded by the moderator.</td><td>Created by our moderation actions.</td></tr>
+        </tbody>
+      </table>
+      </div>
+
+      <h3>2.3 Technical data created automatically</h3>
+      <ul>
+        <li><strong>Server and hosting logs.</strong> Whenever the game contacts our servers (including to download Story updates and announcements, which needs no account), our hosting and database providers process standard technical request data such as IP address, time of request and device/app type. We do not build player profiles from this data.</li>
+        <li><strong>Sign-in library.</strong> To handle the anonymous sign-in, the game loads a code library from the jsDelivr content delivery network. jsDelivr receives your IP address and device information when it serves that file.</li>
+        <li><strong>Sign-in backup.</strong> The game gives the Android app a copy of your anonymous sign-in token so the same Community World identity can be found again after a reinstall. This uses Android’s own backup/restore storage on your device and Google account.</li>
+      </ul>
+
+      <h3>2.4 Things you choose to do</h3>
+      <ul>
+        <li><strong>Share:</strong> if you use the share button, your phone’s standard share sheet opens and you decide where a level or challenge code goes.</li>
+        <li><strong>Backup files:</strong> if you export or import a save or level backup, you choose where the file is saved or which file is opened.</li>
+      </ul>
+
+      <h3>2.5 Advertising data</h3>
+      <p>Ads are provided by Google AdMob, which collects its own data. See <a href="#ads">section 7</a>.</p>
+    </section>
+
+    <section id="not-collected">
+      <h2>3. What we do not collect</h2>
+      <p>Based on our review of the game’s code, the game does <strong>not</strong>:</p>
+      <ul>
+        <li>ask for your name, email address, phone number, postal address or date of birth;</li>
+        <li>access your location, contacts, photos, camera, microphone or files (other than a backup file you pick yourself);</li>
+        <li>include in-app purchases or payment features, so we do not receive payment information;</li>
+        <li>use cookies or include third-party analytics or crash-reporting software in the game itself.</li>
+      </ul>
+      <p class="note">This list covers the game’s own code. The Android app wrapper that contains the game includes the advertising component described in <a href="#ads">section 7</a>, which collects data independently of the game.</p>
+    </section>
+
+    <section id="use">
+      <h2>4. How we use information</h2>
+      <ul>
+        <li><strong>Run Community World:</strong> publish and show levels, count plays, likes and favourites, show leaderboards, creator profiles and achievements, and deliver friend challenges.</li>
+        <li><strong>Deliver game updates:</strong> send new Story floors and announcements to the game.</li>
+        <li><strong>Keep the community safe:</strong> review reports, remove levels, and restrict creators who break the rules; prevent spam and abuse.</li>
+        <li><strong>Operate and protect the service:</strong> keep it running, fix problems, and defend against misuse.</li>
+        <li><strong>Show ads</strong> that help fund the game (through Google AdMob).</li>
+      </ul>
+      <p>We do not use your information to make decisions with legal effects on you.</p>
+    </section>
+
+    <section id="storage">
+      <h2>5. Where information is stored and who helps us</h2>
+      <div class="table-wrap" role="region" aria-label="Service providers table" tabindex="0">
+      <table>
+        <thead><tr><th>Provider</th><th>Role</th></tr></thead>
+        <tbody>
+          <tr><td><strong>Supabase</strong></td><td>Database and anonymous sign-in. Stores the online data listed in section 2.2.</td></tr>
+          <tr><td><strong>Vercel</strong></td><td>Hosts the server software (API) the game talks to. Processes requests and keeps technical logs.</td></tr>
+          <tr><td><strong>jsDelivr</strong></td><td>Content delivery network that serves the sign-in library to the game.</td></tr>
+          <tr><td><strong>Google AdMob</strong></td><td>Serves and measures ads in the app. See section 7.</td></tr>
+          <tr><td><strong>Google / Android</strong></td><td>Backup and restore of the sign-in token on your device (section 2.3) and distribution through Google Play.</td></tr>
+        </tbody>
+      </table>
+      </div>
+      <p>These providers act on our behalf (or, for AdMob, for their own advertising purposes) and have their own privacy policies.</p>
+    </section>
+
+    <section id="public">
+      <h2>6. What other players can see</h2>
+      <p>Community World is public by design. Other players can see:</p>
+      <ul>
+        <li>your <strong>display name</strong> and creator profile;</li>
+        <li>levels you publish, with their titles, descriptions, difficulty, play, like and favourite counts;</li>
+        <li>your creator statistics, leaderboard position, achievements, equipped title and showcased badges.</li>
+      </ul>
+      <p>Reports you file are reviewed only by moderators and are not shown to other players. Do not put personal information in your display name, level titles or descriptions, because everyone can read them.</p>
+    </section>
+
+    <section id="ads">
+      <h2>7. Advertising</h2>
+      <p>Failforge shows ads served by <strong>Google AdMob</strong>. The game can show banner ads, ads inside some lists, full-screen ads after you finish a number of floors, and optional <strong>rewarded video ads</strong> that you choose to watch to earn in-game tokens. Ads need an internet connection.</p>
+      <p>When ads are shown, Google and its advertising partners may collect and use information such as your device’s advertising ID, IP address, device and app information, and how you interact with ads, to deliver, measure and personalise ads and to prevent fraud. The game itself only tells the ad component when and where on the screen to show an ad; it does not pass your display name, anonymous ID or game progress to it.</p>
+      <p>You can control this on your phone:</p>
+      <ul>
+        <li>Your Android settings (usually under <strong>Privacy</strong> or <strong>Google → Ads</strong>, depending on your phone) let you reset your advertising ID or opt out of ad personalisation.</li>
+        <li>Learn more in <a href="https://policies.google.com/technologies/ads" rel="noopener noreferrer">Google’s “How Google uses information from sites or apps that use our services”</a> and the <a href="https://policies.google.com/privacy" rel="noopener noreferrer">Google Privacy Policy</a>.</li>
+      </ul>
+    </section>
+
+    <section id="sharing">
+      <h2>8. Sharing and disclosure</h2>
+      <ul>
+        <li><strong>We do not sell your personal information.</strong></li>
+        <li><strong>Public information</strong> is visible to other players as described in <a href="#public">section 6</a>.</li>
+        <li><strong>Service providers</strong> in <a href="#storage">section 5</a> process information to run the game.</li>
+        <li><strong>Legal and safety:</strong> we may disclose information if required by law or to protect the rights, safety or security of players, the public or the service.</li>
+      </ul>
+    </section>
+
+    <section id="retention">
+      <h2>9. Retention and deletion</h2>
+      <h3>How long we keep things</h3>
+      <ul>
+        <li><strong>Published levels, profile, likes, favourites and achievements:</strong> kept while the online service operates, unless removed as described below.</li>
+        <li><strong>Older level versions:</strong> when you republish a level, the server keeps only a few recent versions.</li>
+        <li><strong>Automatic clean-up:</strong> daily play statistics are deleted after about 90 days, friend challenges after about 30 days, and reviewed or dismissed reports after about 60 days. Anti-spam play records last only seconds to minutes.</li>
+        <li><strong>Server logs</strong> are kept by our hosting providers according to their own retention schedules.</li>
+        <li><strong>Data on your device</strong> stays until you clear it, start a new game or uninstall.</li>
+      </ul>
+
+      <h3>What you can do today</h3>
+      <ul>
+        <li><strong>Unpublish your levels</strong> from your levels screen in Community World. This removes them from public view. Unpublished level data may remain stored on our servers.</li>
+        <li><strong>Erase on-device data</strong> with “New game” in the game, by clearing the app’s storage in Android settings, or by uninstalling.</li>
+        <li><strong>Ask us to delete your online data</strong> by contacting us (<a href="#contact">section 15</a>) and describing your creator name and, if you can, your levels so we can find your account. Because accounts are anonymous, we may need such details to identify it.</li>
+      </ul>
+      <p class="note">Failforge does <strong>not currently</strong> have a button inside the game to delete your online account automatically. If that changes, this policy will be updated.</p>
+    </section>
+
+    <section id="choices">
+      <h2>10. Your choices and rights</h2>
+      <ul>
+        <li><strong>Play offline.</strong> Story mode works without Community World; you only create an online account if you use online features.</li>
+        <li><strong>Choose what you share.</strong> You decide your display name and which levels to publish.</li>
+        <li><strong>Ad choices.</strong> Control ad personalisation in your Android settings (<a href="#ads">section 7</a>).</li>
+        <li><strong>Your rights.</strong> Depending on where you live (for example the EEA, UK or some US states) you may have the right to ask about, access, correct, delete or object to the use of your personal information, and to complain to your local data-protection authority. Contact us using <a href="#contact">section 15</a>; we will review your request.</li>
+      </ul>
+    </section>
+
+    <section id="children">
+      <h2>11. Children’s privacy</h2>
+      <p>Failforge is not designed for or directed at children under 13 (or the minimum age of digital consent where you live). We do not knowingly collect personal information from children below that age. The game does not ask for a player’s age.</p>
+      <p>If you are a parent or guardian and believe a child has put personal information into Community World (for example in a display name), please contact us (<a href="#contact">section 15</a>) and we will review the request to remove it.</p>
+    </section>
+
+    <section id="security">
+      <h2>12. Security</h2>
+      <p>Connections between the game and our servers use HTTPS. Online data is stored in a database with access rules that limit what each player’s account can read or change, and moderation tools are restricted to administrators. No system is perfectly secure, so we cannot guarantee absolute security.</p>
+    </section>
+
+    <section id="international">
+      <h2>13. International processing</h2>
+      <p>Our service providers may process information in countries other than your own, including countries whose data-protection laws differ from yours. By using the online features you understand that your information may be processed in those locations.</p>
+    </section>
+
+    <section id="changes">
+      <h2>14. Changes to this policy</h2>
+      <p>We may update this policy as the game changes. The “Last updated” date at the top shows the latest version. If we make significant changes we will tell players in the game where reasonably possible.</p>
+    </section>
+
+    <section id="contact">
+      <h2>15. Contact us</h2>
+      <p>For privacy questions or to make a request, email:</p>
+      <p><a href="mailto:PRIVACY_CONTACT_EMAIL"><span class="todo">PRIVACY_CONTACT_EMAIL</span></a></p>
+      <p>Please include “Failforge privacy” in the subject line.</p>
+    </section>
+
+  </main>
+
+  <footer>
+    <p>© Failforge. This page is a standalone public web page; you do not need the game installed to read it.</p>
+    <a class="top" href="#content">↑ Back to top</a>
+  </footer>
+</div>
+</body>
+</html>
