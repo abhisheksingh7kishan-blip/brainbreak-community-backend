@@ -1,0 +1,205 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Delete your account and data — Failforge</title>
+<meta name="description" content="How to delete your Failforge Community World account and online data.">
+<meta name="robots" content="index, follow">
+<meta name="theme-color" content="#070920">
+<style>
+  :root {
+    --bg: #070920; --panel: #0d1030; --panel2: #121540; --line: #252a5c;
+    --text: #dfe6ff; --dim: #a9b4e0; --head: #ffffff;
+    --cyan: #36D9FF; --mag: #FF2FD0; --pur: #8B5CFF; --warn: #ffd84d;
+  }
+  *, *::before, *::after { box-sizing: border-box; }
+  html { scroll-behavior: smooth; -webkit-text-size-adjust: 100%; }
+  body {
+    margin: 0; background: var(--bg); color: var(--text);
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    font-size: 16px; line-height: 1.65;
+    background-image: radial-gradient(ellipse 80% 40% at 50% 0%, rgba(139,92,255,.22), transparent 70%),
+                      radial-gradient(ellipse 60% 30% at 100% 20%, rgba(54,217,255,.10), transparent 70%);
+    background-repeat: no-repeat;
+  }
+  a { color: var(--cyan); text-underline-offset: 3px; }
+  a:hover { color: #fff; }
+  a:focus-visible, summary:focus-visible { outline: 3px solid var(--warn); outline-offset: 3px; border-radius: 4px; }
+  .skip { position: absolute; left: -999px; top: 8px; background: var(--warn); color: #000; padding: 8px 14px; border-radius: 6px; z-index: 10; }
+  .skip:focus { left: 8px; }
+  .wrap { width: 100%; max-width: 820px; margin: 0 auto; padding: 0 20px; }
+
+  header.hero { padding: 44px 0 26px; border-bottom: 1px solid var(--line); }
+  .brand { display: inline-flex; align-items: center; gap: 10px; text-decoration: none; margin-bottom: 22px; }
+  .logo { width: 36px; height: 36px; background: linear-gradient(135deg, var(--cyan), var(--pur) 55%, var(--mag)); clip-path: polygon(25% 4%, 75% 4%, 100% 50%, 75% 96%, 25% 96%, 0 50%); }
+  .brand span { font-weight: 900; letter-spacing: .22em; color: var(--head); font-size: 15px; }
+  h1 { margin: 0 0 10px; color: var(--head); font-size: clamp(1.9rem, 6.4vw, 2.9rem); line-height: 1.1; font-weight: 900; letter-spacing: -.01em; }
+  h1 em { font-style: normal; background: linear-gradient(90deg, var(--cyan), var(--mag)); -webkit-background-clip: text; background-clip: text; color: transparent; }
+  .meta { color: var(--dim); font-size: .92rem; margin: 0; }
+
+  .card { background: linear-gradient(160deg, var(--panel2), var(--panel)); border: 1px solid var(--line); border-radius: 14px; padding: 18px 20px; margin: 24px 0; }
+  .card h2 { margin-top: 0; }
+  .card ul { margin-bottom: 0; }
+
+  nav.toc { margin: 24px 0; }
+  nav.toc h2 { font-size: .8rem; letter-spacing: .18em; text-transform: uppercase; color: var(--dim); margin: 0 0 10px; }
+  nav.toc ol { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; counter-reset: t; }
+  nav.toc li { counter-increment: t; }
+  nav.toc a { display: block; padding: 10px 12px; border: 1px solid var(--line); border-radius: 10px; background: var(--panel); text-decoration: none; color: var(--text); font-size: .93rem; min-height: 44px; }
+  nav.toc a::before { content: counter(t, decimal-leading-zero) "  "; color: var(--cyan); font-weight: 800; }
+  nav.toc a:hover { border-color: var(--pur); }
+
+  main section { padding-top: 12px; scroll-margin-top: 14px; }
+  h2 { color: var(--head); font-size: clamp(1.25rem, 4.4vw, 1.6rem); line-height: 1.25; margin: 34px 0 12px; padding-left: 14px; border-left: 4px solid var(--mag); }
+  h3 { color: var(--head); font-size: 1.05rem; margin: 22px 0 8px; }
+  p { margin: 0 0 14px; }
+  ul, ol.body { margin: 0 0 16px; padding-left: 22px; }
+  li { margin-bottom: 7px; }
+  strong { color: var(--head); }
+  :target > h2 { border-left-color: var(--cyan); }
+
+  .table-wrap { overflow-x: auto; margin: 0 0 18px; border: 1px solid var(--line); border-radius: 12px; }
+  table { border-collapse: collapse; width: 100%; min-width: 560px; font-size: .93rem; }
+  th, td { text-align: left; vertical-align: top; padding: 10px 12px; border-bottom: 1px solid var(--line); }
+  th { background: var(--panel2); color: var(--head); font-size: .8rem; letter-spacing: .06em; text-transform: uppercase; }
+  tr:last-child td { border-bottom: 0; }
+
+  .note { border-left: 4px solid var(--cyan); background: rgba(54,217,255,.07); padding: 12px 16px; border-radius: 0 10px 10px 0; margin: 0 0 16px; }
+  code { background: var(--panel2); padding: 1px 6px; border-radius: 5px; font-size: .9em; }
+
+  footer { margin: 50px 0 40px; padding-top: 20px; border-top: 1px solid var(--line); color: var(--dim); font-size: .9rem; }
+  .top { display: inline-block; margin-top: 8px; }
+
+  @media (max-width: 560px) {
+    body { font-size: 15.5px; }
+    .wrap { padding: 0 16px; }
+    header.hero { padding: 30px 0 20px; }
+    nav.toc ol { grid-template-columns: 1fr; }
+    .card { padding: 16px; }
+  }
+  @media (min-width: 900px) { body { font-size: 17px; } }
+  @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+  @media print {
+    body { background: #fff; color: #000; } a { color: #000; }
+    h1, h2, h3, strong, th { color: #000; } .card, .note, nav.toc a, th { background: #fff; border-color: #999; }
+    h1 em { color: #000; background: none; } nav.toc { display: none; }
+  }
+
+  label { display: block; margin: 12px 0 6px; font-weight: 600; color: var(--head); }
+  label.chk { display: flex; gap: 10px; align-items: flex-start; font-weight: 400; color: var(--text); margin-top: 16px; }
+  label.chk input { width: 22px; height: 22px; margin-top: 2px; flex: none; accent-color: var(--mag); }
+  input[type=email], input[type=password] { width: 100%; padding: 13px 14px; font-size: 16px; color: var(--head); background: #090c28; border: 1px solid var(--line); border-radius: 10px; }
+  input[type=email]:focus, input[type=password]:focus { outline: 3px solid var(--warn); outline-offset: 1px; }
+  button#go { width: 100%; min-height: 48px; margin-top: 16px; padding: 12px; font-size: 1rem; font-weight: 800; color: #fff; border: 0; border-radius: 10px; cursor: pointer; background: linear-gradient(135deg, #ff4f5e, var(--mag)); }
+  button#go:disabled { opacity: .5; cursor: not-allowed; }
+  #msg { margin: 14px 0 0; min-height: 1.4em; font-weight: 600; }
+  #msg.err { color: #ff9aa3; } #msg.good { color: #7dffa6; }
+  .small { font-size: .88rem; color: var(--dim); }
+</style>
+</head>
+<body>
+<a class="skip" href="#content">Skip to the instructions</a>
+<header class="hero">
+  <div class="wrap">
+    <a class="brand" href="/privacy-policy.html" aria-label="Failforge privacy policy"><span class="logo" aria-hidden="true"></span><span>FAILFORGE</span></a>
+    <h1>Delete your <em>account &amp; data</em></h1>
+    <p class="meta">Failforge Community World · Last updated: 5 December 2026</p>
+  </div>
+</header>
+<div class="wrap">
+  <main id="content">
+
+    <section class="card" aria-labelledby="what">
+      <h2 id="what">What this does</h2>
+      <p>Failforge gives players an online Community World account (anonymous, or saved with an email and password). Deleting it removes your online data from our servers permanently. It cannot be undone, and it does not affect progress saved on your phone.</p>
+    </section>
+
+    <section id="self">
+      <h2>Option 1 — Delete it yourself, right here</h2>
+      <p>For accounts that were <strong>saved with an email and password</strong> in the game (Settings → Gameplay → Switch Creator ID → Save this ID). Sign in below to permanently delete that account and its data.</p>
+      <form id="delform" class="card" novalidate>
+        <label for="em">Email you saved your ID with</label>
+        <input id="em" type="email" autocomplete="username" inputmode="email" required>
+        <label for="pw">Password</label>
+        <input id="pw" type="password" autocomplete="current-password" required>
+        <label class="chk"><input id="ok" type="checkbox"> I understand this permanently deletes my Failforge Community World account and data and cannot be undone.</label>
+        <button id="go" type="submit">Delete my account and data</button>
+        <p id="msg" role="status" aria-live="polite"></p>
+      </form>
+      <p class="small">Your email and password go straight to our sign-in provider (Supabase) over HTTPS and are not stored by this page.</p>
+    </section>
+
+    <section id="noemail">
+      <h2>Option 2 — No email saved, or can’t sign in</h2>
+      <p>Most accounts are anonymous, so we can’t tell which one is yours without your help. You have two ways:</p>
+      <ol class="body">
+        <li><strong>Add an email first (needs the game installed).</strong> In the game go to <strong>Settings → Gameplay → Switch Creator ID → Save this ID</strong>, enter an email and password, then come back and use Option 1.</li>
+        <li><strong>Ask us to delete it.</strong> Email <a href="mailto:abhisheksingh7kishan@gmail.com?subject=Failforge%20data%20deletion%20request&amp;body=Please%20delete%20my%20Failforge%20Community%20World%20account%20and%20data.%0A%0AMy%20creator%20name%3A%20%0AA%20level%20I%20published%20(name)%3A%20%0AEmail%20I%20saved%20my%20ID%20with%20(if%20any)%3A%20">abhisheksingh7kishan@gmail.com</a> with:
+          <ul>
+            <li>your <strong>creator name</strong> (the display name shown in Community World);</li>
+            <li>the name of at least one <strong>level you published</strong>, if you have one;</li>
+            <li>the <strong>email address</strong> you saved your creator ID with, if you did.</li>
+          </ul>
+          We may ask you to confirm something only the owner would know before deleting.</li>
+      </ol>
+    </section>
+
+    <section id="deleted">
+      <h2>What gets deleted</h2>
+      <ul>
+        <li>Your sign-in account, including the email and password if you saved your ID.</li>
+        <li>Your creator profile and name.</li>
+        <li>Every level you published, plus the likes and favourites on them, and the likes and favourites you gave.</li>
+        <li>Your achievements, titles and badge showcase.</li>
+        <li>Friend challenges you sent or received, and reports you filed.</li>
+      </ul>
+      <h3>What may remain</h3>
+      <ul>
+        <li>A record that a creator was restricted by moderators, so a restriction cannot be removed by deleting the account.</li>
+        <li>Technical logs and backups kept by our hosting providers (Vercel and Supabase) for their own retention periods.</li>
+        <li>Data already received by Google AdMob, which follows Google’s own policies. You can reset your advertising ID in your Android settings.</li>
+        <li>Anything saved only on your phone (progress, settings, local drafts). Erase it with “New game”, by clearing the app’s storage, or by uninstalling.</li>
+      </ul>
+    </section>
+
+    <section id="partial">
+      <h2>Just remove some data</h2>
+      <p>You can unpublish any level from your levels screen in Community World to take it out of public view without deleting your account. For anything else, email us and tell us what you want removed.</p>
+    </section>
+
+    <p>Read the full <a href="/privacy-policy.html">Privacy Policy</a>.</p>
+  </main>
+  <footer>
+    <p>© Failforge. This page works without the game installed.</p>
+    <a class="top" href="#content">↑ Back to top</a>
+  </footer>
+</div>
+<script>
+(function () {
+  var f = document.getElementById('delform'), msg = document.getElementById('msg'), go = document.getElementById('go');
+  function say(t, c) { msg.textContent = t; msg.className = c || ''; }
+  f.addEventListener('submit', async function (e) {
+    e.preventDefault();
+    var email = document.getElementById('em').value.trim(), pw = document.getElementById('pw').value;
+    if (!email || !pw) { say('Enter the email and password you saved your ID with.', 'err'); return; }
+    if (!document.getElementById('ok').checked) { say('Tick the box to confirm you understand.', 'err'); return; }
+    go.disabled = true; say('Signing in…');
+    try {
+      var cfg = await (await fetch('/api/live/config')).json();
+      if (!cfg.supabaseUrl || !cfg.anonKey) throw new Error('The server is not configured.');
+      var r = await fetch(cfg.supabaseUrl + '/auth/v1/token?grant_type=password', { method: 'POST', headers: { 'Content-Type': 'application/json', apikey: cfg.anonKey }, body: JSON.stringify({ email: email, password: pw }) });
+      var a = await r.json().catch(function () { return {}; });
+      if (!r.ok || !a.access_token) { say(/invalid/i.test(a.error_description || a.msg || '') ? 'Wrong email or password.' : 'Could not sign in. Check your details and try again.', 'err'); go.disabled = false; return; }
+      say('Deleting your data…');
+      var d = await fetch('/api/community/profile/me', { method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + a.access_token }, body: JSON.stringify({ action: 'delete', confirm: 'DELETE' }) });
+      var j = await d.json().catch(function () { return {}; });
+      if (!d.ok) { say(j.error || 'We could not delete your data. Please try again later or email us.', 'err'); go.disabled = false; return; }
+      f.reset(); say('Done. Your Community World account and its data have been deleted.', 'good');
+    } catch (x) { say('Could not reach the server. Check your connection and try again.', 'err'); go.disabled = false; }
+  });
+})();
+</script>
+</body>
+  </html>
+  
